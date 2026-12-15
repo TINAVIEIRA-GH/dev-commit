@@ -13,7 +13,6 @@ video/
 mascotes/animados/
 mascotes/*.svg
 mascotes/Mundo Dev de óculos isolado.png
-perguntas/curiosidades.js
 sons/*
 !sons/debug.mp3
 !sons/kernel.mp3
