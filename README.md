@@ -1,5 +1,7 @@
 # Dev Commit
 
+**🎮 Jogue agora:** https://tinavieira-gh.github.io/dev-commit/
+
 Um quiz no estilo show de prêmios que mostra como está o seu vocabulário no mundo dev, em três níveis: iniciante, intermediário e avançado.
 
 Projeto criado na formação **Hangar Dev**.
@@ -26,7 +28,7 @@ Veja o `CONTRIBUTING.md` para sugerir perguntas novas.
 
 ## Instalar como app
 
-Depois de publicado (por exemplo no GitHub Pages), abra o link no navegador e clique em **📲 Instalar app**
+Abra o link do jogo no navegador e clique em **📲 Instalar app**
 (ou, no iPhone, Compartilhar → Adicionar à Tela de Início). O app aparece com o ícone do Kernel e o nome **Dev Commit**, e funciona offline.
 
 Ao mudar qualquer arquivo do jogo, aumente a `VERSAO` no `sw.js` para os jogadores receberem a atualização.
