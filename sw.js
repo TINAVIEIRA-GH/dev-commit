@@ -1,6 +1,6 @@
 // Service worker: guarda os arquivos do jogo no aparelho para ele abrir rápido e funcionar offline.
 // Ao mudar qualquer arquivo do jogo, aumente a VERSAO para os jogadores receberem a atualização.
-const VERSAO = "dev-commit-v8";
+const VERSAO = "dev-commit-v9";
 const ARQUIVOS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./perguntas/banco.js", "./perguntas/atualidades.js", "./perguntas/curiosidades.js",
@@ -18,6 +18,7 @@ self.addEventListener("activate", e => {
 // Busca primeiro na internet (pega perguntas novas); se estiver sem internet, usa a cópia guardada.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== self.location.origin) return;   // contador de visitas e outros sites: não guarda
   e.respondWith(
     fetch(e.request).then(resp => {
       const copia = resp.clone();
