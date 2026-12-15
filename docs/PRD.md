@@ -37,7 +37,7 @@ A **pessoa que está aprendendo programação** entra pra **responder perguntas 
 - Publicação gratuita no GitHub Pages.
 - Categoria **Mundo Dev**, com o mascote do planetinha, separada dos níveis. Tem dois temas:
     - **Atualidades:** lançamentos, polêmicas e assuntos em alta de programação e IA, com data do fato e fonte. Arquivo `perguntas/atualidades.js`, revisado a cada poucos meses.
-    - **Curiosidades:** fatos divertidos da história da tecnologia, que não vencem. [A DEFINIR: perguntas ainda não escritas.]
+    - **Curiosidades:** fatos divertidos da história da tecnologia, que não vencem (a mariposa do primeiro bug, o patinho de borracha, a origem do nome Python…). Arquivo `perguntas/curiosidades.js`.
 - Cronômetro opcional de 30 segundos por pergunta. Tempo esgotado conta como erro.
 - Colaboração sem servidor: qualquer pessoa sugere perguntas por issue ou pull request no GitHub, seguindo o `CONTRIBUTING.md`. Toda pergunta é revisada antes de entrar no banco.
 
