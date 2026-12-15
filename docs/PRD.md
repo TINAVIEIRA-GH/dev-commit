@@ -25,6 +25,7 @@ A **pessoa que está aprendendo programação** entra pra **responder perguntas 
 
 ### Entra agora (versão de sexta, 18/12/2026)
 
+- Ranking: primeiro no próprio celular (sem dados pessoais); depois, ranking da turma online com apelido (exige mudar a regra de dados e ter o modo honesto obrigatório)
 - 3 níveis: iniciante (Bit), intermediário (Debug) e avançado (Kernel), cada um com seu mascote e som.
 - Banco de pelo menos 45 perguntas por nível, cada uma com tema, dificuldade de 1 a 5 e explicação.
 - Cada nível sorteia perguntas de uma faixa de dificuldade: iniciante 1–2, intermediário 2–4, avançado 3–5.
@@ -109,6 +110,8 @@ Perguntas que ainda precisam de resposta (sua ou do cliente).
 - Licenças: código em **AGPL-3.0**; perguntas em **CC BY-NC-SA 4.0**; nome, logo e mascotes com todos os direitos reservados. Detalhes em `MARCA-E-LICENCAS.md`.
 - Já feitos no protótipo: mascotes Bit, Debug e Kernel em 3D, com som próprio ao escolher o nível; cronômetro opcional de 30 s; app instalável no celular (ícone do Kernel); vídeo explicativo.
 - Repositório no GitHub: `TINAVIEIRA-GH/dev-commit`.
+- Publicado no GitHub Pages: https://tinavieira-gh.github.io/dev-commit/
+- **Modo honesto** (opcional, como o cronômetro): se a pessoa sair da tela durante uma pergunta, recebe um aviso; na segunda vez, a partida acaba como se tivesse errado. Não detecta cola em outro aparelho; por isso combina com o cronômetro de 30 s.
 - 15 perguntas por partida; escada de 1.000 a 1.000.000 de pontos dev.
 - Errou: fica com metade dos pontos do último degrau. Parou: leva tudo.
 - Sons gerados pelo navegador, com botão para desligar.
