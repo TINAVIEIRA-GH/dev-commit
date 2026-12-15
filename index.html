@@ -68,6 +68,7 @@
   .escada li { display: flex; justify-content: space-between; padding: 5px 10px; border-radius: 8px; font-size: 14px; color: #5b6285; }
   .escada li.feito { color: #1e7a48; font-weight: 600; }
   .escada li.atual { background: #2b3a8c; color: #fff; font-weight: 700; }
+  .aviso-honesto { margin-top: 14px; background: #fdecea; border: 2px solid #e57373; color: #8a1c1c; border-radius: 12px; padding: 12px 16px; font-weight: 600; display: none; }
   .feedback { margin-top: 16px; padding: 14px 18px; border-radius: 12px; display: none; }
   .feedback.ok { background: #e6f7ee; }
   .feedback.erro { background: #fdeaea; }
@@ -86,6 +87,7 @@
     .texto-pergunta { font-size: 22px; }
     .escada { flex-direction: row-reverse; flex-wrap: wrap; }
     .escada li { font-size: 12px; padding: 4px 8px; }
+    .escada li span:first-child { display: none; }
   }
 </style>
 </head>
@@ -104,6 +106,7 @@
       <h2>Escolha seu nível</h2>
       <p class="dica" style="margin:0">Cada acerto sobe um degrau na escada. Um erro encerra a partida, mas você pode parar antes e levar os pontos. Tem 3 ajudas, uma de cada.</p>
       <label class="opcao-cronometro"><input type="checkbox" id="usarCronometro"> ⏱ Jogar com cronômetro (30 segundos por pergunta)</label>
+      <label class="opcao-cronometro"><input type="checkbox" id="modoHonesto"> 🛡️ Modo honesto (sair da tela durante a pergunta encerra a partida)</label>
     </section>
     <div class="niveis" id="niveis"></div>
   </div>
@@ -126,6 +129,7 @@
           <button class="secundario" id="btnParar">✋ Parar e levar os pontos</button>
         </div>
         <div class="balao" id="balao"></div>
+        <div class="aviso-honesto" id="avisoHonesto"></div>
 
         <div class="feedback" id="feedback"></div>
         <div class="acoes"><button class="principal" id="btnSeguir" style="display:none"></button></div>
@@ -412,7 +416,8 @@
       chaveNivel, nivel, perguntas: sorteadas, reservas,
       indice: 0, degrau: 0, ajudas: { pular: true, eliminar: true, dica: true },
       respondidas: [], erro: null, motivo: "",
-      cronometro: $("usarCronometro").checked
+      cronometro: $("usarCronometro").checked,
+      honesto: $("modoHonesto").checked, saidas: 0, respondendo: false
     };
     (som[nivel.som] || som.comecar)();
     $("subtitulo").textContent = `${nivel.grupo === "atualidade" ? "Categoria" : "Nível"} ${nivel.nome} · com ${nivel.mascote} `;
@@ -452,6 +457,8 @@
     $("balao").style.display = "none";
     $("feedback").style.display = "none";
     $("btnSeguir").style.display = "none";
+    $("avisoHonesto").style.display = "none";
+    partida.respondendo = true;
     desenharEscada();
     iniciarRelogio();
   }
@@ -491,8 +498,9 @@
     $("ajudas").style.display = "none";
   }
 
-  function responder(pos) {
+  function responder(pos, motivoSaida) {
     pararRelogio();
+    partida.respondendo = false;
     const { p, certaNaTela } = partida.atual;
     const botoes = document.querySelectorAll(".opcao");
     travarOpcoes();
@@ -521,11 +529,11 @@
       partida.erro = p;
       fb.className = "feedback erro";
       fb.innerHTML = `<b></b> A resposta certa é <b></b>.<p style="margin:8px 0 0"></p>`;
-      fb.querySelectorAll("b")[0].textContent = pos < 0 ? "⏱ O tempo acabou!" : "✘ Não foi dessa vez!";
+      fb.querySelectorAll("b")[0].textContent = motivoSaida ? "🛡️ Você saiu da tela de novo!" : pos < 0 ? "⏱ O tempo acabou!" : "✘ Não foi dessa vez!";
       fb.querySelectorAll("b")[1].textContent = `${LETRAS[certaNaTela]}) ${p.opcoes[p.certa]}`;
       fb.querySelector("p").textContent = "💡 " + p.explicacao;
       desenharEscada();
-      seguir("Ver meu resultado", () => { partida.motivo = pos < 0 ? "O tempo acabou." : "A partida terminou num erro."; finalizar(); });
+      seguir("Ver meu resultado", () => { partida.motivo = motivoSaida || (pos < 0 ? "O tempo acabou." : "A partida terminou num erro."); finalizar(); });
     }
   }
 
@@ -571,7 +579,24 @@
     $("ajDica").disabled = true;
   });
 
+  // ===== Modo honesto: sair da tela durante a pergunta =====
+  // 1ª saída: aviso. 2ª saída: a partida acaba, como se tivesse errado.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden") return;
+    if (!partida || !partida.honesto || !partida.respondendo) return;
+    partida.saidas++;
+    if (partida.saidas === 1) {
+      const a = $("avisoHonesto");
+      a.textContent = "🛡️ Ei, nada de colar! Você saiu da tela. Se sair de novo durante uma pergunta, a partida acaba.";
+      a.style.display = "block";
+    } else {
+      $("avisoHonesto").style.display = "none";
+      responder(-1, "Você saiu da tela duas vezes no modo honesto.");
+    }
+  });
+
   $("btnParar").addEventListener("click", () => {
+    partida.respondendo = false;
     pararRelogio();
     travarOpcoes();
     som.parar();
