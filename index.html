@@ -406,11 +406,35 @@
   }
 
   // ===== Começar partida: sorteio =====
+  // ===== Perguntas já vistas (guardadas só neste aparelho: apenas os códigos, nenhum dado pessoal) =====
+  const CHAVE_VISTAS = "devcommit-vistas";
+  function lerTodasVistas() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_VISTAS)) || {}; } catch { return {}; }
+  }
+  function lerVistas(chaveNivel) { return lerTodasVistas()[chaveNivel] || []; }
+  function marcarVista(chaveNivel, id, totalDoNivel) {
+    try {
+      const todas = lerTodasVistas();
+      let lista = (todas[chaveNivel] || []).filter(x => x !== id);
+      lista.push(id);
+      // Se já viu quase tudo, esquece as mais antigas para o sorteio voltar a girar
+      if (lista.length > totalDoNivel - POR_PARTIDA) lista = lista.slice(-(Math.max(totalDoNivel - POR_PARTIDA, 0)));
+      todas[chaveNivel] = lista;
+      localStorage.setItem(CHAVE_VISTAS, JSON.stringify(todas));
+    } catch { /* sem armazenamento: o jogo continua normal */ }
+  }
+
   function comecar(chaveNivel) {
     const nivel = window.BANCO.niveis[chaveNivel];
     const daFaixa = doNivel(nivel);
     // Ordena por dificuldade (com sorteio dentro de cada uma), para a partida ficar mais difícil aos poucos
-    const sorteadas = embaralhar(daFaixa).slice(0, POR_PARTIDA).sort((a, b) => a.dif - b.dif);
+    // Dá preferência às perguntas que ainda não apareceram neste aparelho; as já vistas vêm por último,
+    // das mais antigas para as mais recentes.
+    const vistas = lerVistas(chaveNivel);
+    const naoVistas = embaralhar(daFaixa.filter(p => !vistas.includes(p.id)));
+    const jaVistas = daFaixa.filter(p => vistas.includes(p.id))
+      .sort((a, b) => vistas.indexOf(a.id) - vistas.indexOf(b.id));
+    const sorteadas = [...naoVistas, ...jaVistas].slice(0, POR_PARTIDA).sort((a, b) => a.dif - b.dif);
     const reservas = embaralhar(daFaixa.filter(p => !sorteadas.includes(p)));
     partida = {
       chaveNivel, nivel, perguntas: sorteadas, reservas,
@@ -459,6 +483,7 @@
     $("btnSeguir").style.display = "none";
     $("avisoHonesto").style.display = "none";
     partida.respondendo = true;
+    marcarVista(partida.chaveNivel, p.id, doNivel(partida.nivel).length);
     desenharEscada();
     iniciarRelogio();
   }
