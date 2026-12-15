@@ -1,6 +1,6 @@
 // Service worker: guarda os arquivos do jogo no aparelho para ele abrir rápido e funcionar offline.
 // Ao mudar qualquer arquivo do jogo, aumente a VERSAO para os jogadores receberem a atualização.
-const VERSAO = "dev-commit-v7";
+const VERSAO = "dev-commit-v8";
 const ARQUIVOS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./perguntas/banco.js", "./perguntas/atualidades.js", "./perguntas/curiosidades.js",
