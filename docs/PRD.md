@@ -111,7 +111,7 @@ Perguntas que ainda precisam de resposta (sua ou do cliente).
 - Já feitos no protótipo: mascotes Bit, Debug e Kernel em 3D, com som próprio ao escolher o nível; cronômetro opcional de 30 s; app instalável no celular (ícone do Kernel); vídeo explicativo.
 - Repositório no GitHub: `TINAVIEIRA-GH/dev-commit`.
 - Publicado no GitHub Pages: https://tinavieira-gh.github.io/dev-commit/
-- **Modo honesto** (opcional, como o cronômetro): se a pessoa sair da tela durante uma pergunta, recebe um aviso; na segunda vez, a partida acaba como se tivesse errado. Não detecta cola em outro aparelho; por isso combina com o cronômetro de 30 s.
+- **Modo honesto** (já vem ligado; dá para desligar na tela inicial): se a pessoa sair da tela durante uma pergunta, recebe um aviso; na segunda vez, a partida acaba como se tivesse errado. Não detecta cola em outro aparelho; por isso combina com o cronômetro de 30 s.
 - 15 perguntas por partida; escada de 1.000 a 1.000.000 de pontos dev.
 - Errou: fica com metade dos pontos do último degrau. Parou: leva tudo.
 - Sons gerados pelo navegador, com botão para desligar.
