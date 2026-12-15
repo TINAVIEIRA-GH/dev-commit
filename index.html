@@ -159,6 +159,7 @@
 
 <script src="perguntas/banco.js"></script>
 <script src="perguntas/atualidades.js"></script>
+<script src="perguntas/curiosidades.js"></script>
 <script>
 {
   // ===== Regras (do PRD) =====
@@ -352,7 +353,7 @@
 
   // Converte o formato compacto do banco em objetos
   const BANCO = window.BANCO.perguntas.map(([id, tema, dif, texto, opcoes, certa, explicacao]) =>
-    ({ id, tema, dif, texto, opcoes, certa, explicacao, grupo: id.startsWith("ATU-") ? "atualidade" : "fundamentos" }));
+    ({ id, tema, dif, texto, opcoes, certa, explicacao, grupo: (id.startsWith("ATU-") || id.startsWith("CUR-")) ? "atualidade" : "fundamentos" }));
 
   // Perguntas que um nível sorteia: do grupo dele e da faixa de dificuldade dele
   const doNivel = n => BANCO.filter(p => p.grupo === (n.grupo || "fundamentos") && p.dif >= n.faixa[0] && p.dif <= n.faixa[1]);
@@ -392,7 +393,7 @@
       b.querySelector(".mascote").textContent = "com " + n.mascote;
       b.querySelector(".selo").textContent = !pronto ? "Em construção"
         : n.grupo === "atualidade" ? `Atualizado em ${window.BANCO.atualidadesAtualizadas || "?"}` : `${qtd} perguntas no banco`;
-      if (n.grupo === "atualidade") b.querySelector(".mascote").textContent = "Atualidades de programação e IA · Curiosidades em breve";
+      if (n.grupo === "atualidade") b.querySelector(".mascote").textContent = "Atualidades e Curiosidades de programação e IA";
       b.addEventListener("click", () => comecar(chave));
       box.appendChild(b);
     });
@@ -414,7 +415,7 @@
       cronometro: $("usarCronometro").checked
     };
     (som[nivel.som] || som.comecar)();
-    $("subtitulo").textContent = `Nível ${nivel.nome} · com ${nivel.mascote} `;
+    $("subtitulo").textContent = `${nivel.grupo === "atualidade" ? "Categoria" : "Nível"} ${nivel.nome} · com ${nivel.mascote} `;
     $("subtitulo").appendChild(mascote(nivel, 22));
     mostrarPergunta();
     mostrar("telaJogo");
