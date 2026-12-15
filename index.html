@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Commit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b3a8c">
+<link rel="icon" type="image/png" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Dev Commit">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Quiz de vocabulário dev no estilo show de prêmios, em três níveis com mascotes. O jogador responde perguntas de múltipla escolha sorteadas de um banco, sobe numa escada de pontos, usa ajudas e recebe um diagnóstico por tema no fim. Projeto da formação Hangar Dev.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f3f5fb; color: #1d2340; }
+  header { background: #2b3a8c; color: #fff; padding: 18px 32px; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 4px 0 0; opacity: .85; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 80px; }
+  section.card { background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(30,40,90,.08); }
+  h2 { margin: 0 0 12px; font-size: 22px; }
+  h3 { margin: 0 0 10px; font-size: 17px; }
+  button { font-size: 17px; padding: 12px 22px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .4; cursor: default; }
+  .principal { background: #2b3a8c; color: #fff; }
+  .principal:hover:not(:disabled) { background: #22307a; }
+  .secundario { background: #e4e8f7; color: #2b3a8c; }
+  .acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .dica { font-size: 14px; color: #5b6285; }
+  .tela { display: none; }
+
+  /* Início */
+  .niveis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .nivel { background: #fff; border: 3px solid transparent; border-radius: 16px; padding: 22px 18px; text-align: center;
+           box-shadow: 0 2px 8px rgba(30,40,90,.08); cursor: pointer; font: inherit; color: inherit; }
+  .nivel:hover:not(:disabled) { border-color: #2b3a8c; }
+  .nivel .emoji { font-size: 64px; line-height: 1.1; }
+  .nivel .nome { font-size: 22px; font-weight: 800; margin-top: 8px; }
+  .nivel .mascote { color: #5b6285; margin-top: 2px; }
+  .nivel .selo { display: inline-block; margin-top: 10px; font-size: 13px; padding: 4px 10px; border-radius: 99px; background: #e6f7ee; color: #1e7a48; font-weight: 700; }
+  .nivel:disabled .selo { background: #fff1cc; color: #8a5a00; }
+
+  /* Jogo */
+  .jogo { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 18px; }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .contador { font-weight: 700; color: #2b3a8c; }
+  .relogio { font-size: 22px; font-weight: 800; min-width: 64px; text-align: center; background: #e4e8f7; color: #2b3a8c; border-radius: 10px; padding: 2px 10px; display: none; }
+  .relogio.alerta { background: #fdeaea; color: #d64545; }
+  .opcao-cronometro { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-weight: 600; cursor: pointer; }
+  .opcao-cronometro input { width: 22px; height: 22px; accent-color: #2b3a8c; }
+  .tema { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: #e4e8f7; color: #2b3a8c; font-weight: 700; }
+  .texto-pergunta { font-size: 28px; font-weight: 700; line-height: 1.25; margin: 0 0 18px; }
+  .opcoes { display: grid; gap: 12px; }
+  .opcao { display: flex; gap: 14px; align-items: center; background: #fff; border: 3px solid #e4e8f7; border-radius: 14px;
+           padding: 14px 16px; font-size: 19px; text-align: left; font-weight: 500; color: inherit; }
+  .opcao:hover:not(:disabled) { border-color: #2b3a8c; }
+  .opcao .letra { width: 42px; height: 42px; flex: none; border-radius: 50%; background: #2b3a8c; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .opcao.eliminada { opacity: .3; text-decoration: line-through; }
+  .opcao.correta { border-color: #1e9e5a; background: #e6f7ee; }
+  .opcao.correta .letra { background: #1e9e5a; }
+  .opcao.errada { border-color: #d64545; background: #fdeaea; }
+  .opcao.errada .letra { background: #d64545; }
+  .ajudas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .ajudas button { font-size: 15px; padding: 10px 14px; background: #fff1cc; color: #7a4f00; }
+  .balao { margin-top: 14px; background: #fff8e1; border: 2px solid #f0d27a; border-radius: 12px; padding: 12px 16px; display: none; }
+  .escada { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 4px; }
+  .escada li { display: flex; justify-content: space-between; padding: 5px 10px; border-radius: 8px; font-size: 14px; color: #5b6285; }
+  .escada li.feito { color: #1e7a48; font-weight: 600; }
+  .escada li.atual { background: #2b3a8c; color: #fff; font-weight: 700; }
+  .feedback { margin-top: 16px; padding: 14px 18px; border-radius: 12px; display: none; }
+  .feedback.ok { background: #e6f7ee; }
+  .feedback.erro { background: #fdeaea; }
+
+  /* Final */
+  .placar-final { font-size: 44px; font-weight: 800; color: #2b3a8c; margin: 4px 0 6px; }
+  .temas { display: grid; gap: 8px; }
+  .tema-linha { display: grid; grid-template-columns: 130px minmax(0, 1fr) 60px; gap: 10px; align-items: center; }
+  .barra { height: 14px; background: #e4e8f7; border-radius: 99px; overflow: hidden; }
+  .barra span { display: block; height: 100%; background: #1e9e5a; }
+  .estudar { border-left: 5px solid #d64545; border-radius: 0; padding: 8px 14px; background: #fdf6f6; margin-top: 10px; }
+
+  @media (max-width: 1000px) { .niveis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .niveis, .jogo { grid-template-columns: minmax(0, 1fr); }
+    .texto-pergunta { font-size: 22px; }
+    .escada { flex-direction: row-reverse; flex-wrap: wrap; }
+    .escada li { font-size: 12px; padding: 4px 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <button id="btnInstalar" style="display:none;float:right;margin-left:8px;background:#ffd21f;color:#1d2340;font-size:16px;padding:8px 14px">📲 Instalar app</button>
+  <button id="btnSom" aria-label="Ligar ou desligar o som" style="float:right;background:rgba(255,255,255,.15);color:#fff;font-size:16px;padding:8px 14px">🔊 Som ligado</button>
+  <h1>Dev Commit</h1>
+  <p id="subtitulo">Quanto você sabe do vocabulário dev?</p>
+</header>
+
+<main>
+  <!-- TELA 1: escolher o nível -->
+  <div class="tela" id="telaInicio">
+    <section class="card">
+      <h2>Escolha seu nível</h2>
+      <p class="dica" style="margin:0">Cada acerto sobe um degrau na escada. Um erro encerra a partida, mas você pode parar antes e levar os pontos. Tem 3 ajudas, uma de cada.</p>
+      <label class="opcao-cronometro"><input type="checkbox" id="usarCronometro"> ⏱ Jogar com cronômetro (30 segundos por pergunta)</label>
+    </section>
+    <div class="niveis" id="niveis"></div>
+  </div>
+
+  <!-- TELA 2: a pergunta -->
+  <div class="tela" id="telaJogo">
+    <div class="jogo">
+      <section class="card">
+        <div class="topo">
+          <span class="contador" id="contador"></span>
+          <span style="display:flex;gap:8px;align-items:center"><span class="relogio" id="relogio">30</span><span class="tema" id="tema"></span></span>
+        </div>
+        <p class="texto-pergunta" id="textoPergunta"></p>
+        <div class="opcoes" id="opcoes"></div>
+
+        <div class="ajudas" id="ajudas">
+          <button id="ajPular">⏭ Pular</button>
+          <button id="ajEliminar">✂ Eliminar 2</button>
+          <button id="ajDica">💡 Dica do mascote</button>
+          <button class="secundario" id="btnParar">✋ Parar e levar os pontos</button>
+        </div>
+        <div class="balao" id="balao"></div>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="acoes"><button class="principal" id="btnSeguir" style="display:none"></button></div>
+      </section>
+
+      <section class="card">
+        <h3>Escada de pontos</h3>
+        <ul class="escada" id="escada"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- TELA 3: resultado e diagnóstico -->
+  <div class="tela" id="telaFinal">
+    <section class="card">
+      <div id="motivoFinal" class="dica"></div>
+      <div class="placar-final" id="pontosFinal"></div>
+      <div id="frasePontos"></div>
+    </section>
+    <section class="card">
+      <h3>Seu diagnóstico</h3>
+      <div class="temas" id="temas"></div>
+      <div id="paraEstudar"></div>
+    </section>
+    <div class="acoes">
+      <button class="principal" id="btnDeNovo">Jogar de novo</button>
+      <button class="secundario" id="btnTrocarNivel">Trocar de nível</button>
+    </div>
+  </div>
+</main>
+
+<script src="perguntas/banco.js"></script>
+<script src="perguntas/atualidades.js"></script>
+<script>
+{
+  // ===== Regras (do PRD) =====
+  const POR_PARTIDA = 15;   // perguntas por partida
+  const ESCADA = [1000, 2000, 3000, 4000, 5000, 10000, 20000, 30000, 40000, 50000,
+                  100000, 200000, 300000, 500000, 1000000];
+  const LETRAS = ["A", "B", "C", "D"];
+  const $ = id => document.getElementById(id);
+
+  // ===== Sons (gerados pelo navegador, sem arquivos) =====
+  let somLigado = true;
+  try { somLigado = localStorage.getItem("qsd-som") !== "off"; } catch (e) {}
+  let ctx = null;
+  function nota(freq, inicio, dur, tipo = "sine", vol = 0.18, freqFim) {
+    if (!somLigado) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ctx.currentTime + inicio;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = tipo; o.frequency.setValueAtTime(freq, t);
+      if (freqFim) o.frequency.exponentialRampToValueAtTime(freqFim, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+  function ruido(inicio, dur, vol = 0.25, freq = 400) {
+    if (!somLigado) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ctx.currentTime + inicio;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filtro = ctx.createBiquadFilter(); filtro.type = "lowpass";
+      filtro.frequency.setValueAtTime(freq, t); filtro.frequency.exponentialRampToValueAtTime(120, t + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(filtro).connect(g).connect(ctx.destination);
+      src.start(t); src.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+  // Patinho de borracha: apito de borracha apertada (sobe e cai), com um pouco de ar escapando
+  function apertoPato(inicio) {
+    const t = ctx.currentTime + inicio, dur = 0.32;
+    const o = ctx.createOscillator(); o.type = "square";
+    o.frequency.setValueAtTime(950, t);
+    o.frequency.exponentialRampToValueAtTime(1550, t + 0.07);
+    o.frequency.exponentialRampToValueAtTime(1200, t + dur);
+    const vib = ctx.createOscillator(); vib.frequency.value = 22;
+    const vibG = ctx.createGain(); vibG.gain.value = 35;
+    vib.connect(vibG).connect(o.frequency);
+    const banda = ctx.createBiquadFilter(); banda.type = "bandpass"; banda.frequency.value = 1500; banda.Q.value = 3;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.03);
+    g.gain.setValueAtTime(0.3, t + 0.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    // ar escapando
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const ar = ctx.createBufferSource(); ar.buffer = buf;
+    const arF = ctx.createBiquadFilter(); arF.type = "highpass"; arF.frequency.value = 3000;
+    const arG = ctx.createGain(); arG.gain.value = 0.04;
+    o.connect(banda).connect(g).connect(ctx.destination);
+    ar.connect(arF).connect(arG).connect(g);
+    [o, vib, ar].forEach(n => { n.start(t); n.stop(t + dur + 0.05); });
+  }
+  function patinho() {
+    if (!somLigado) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      apertoPato(0); apertoPato(0.38);
+    } catch (e) {}
+  }
+
+  // Rugido do dragão (opção 3): grito agudo seguido de baforada de fogo
+  function ruidoBuf(dur) {
+    const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function envelope(t, sobe, pico, segura, fim) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(pico, t + sobe);
+    g.gain.setValueAtTime(pico, t + segura);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + fim);
+    return g;
+  }
+  function distorcao(k) {
+    const w = ctx.createWaveShaper(), c = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(k * x); }
+    w.curve = c; return w;
+  }
+  function grito(inicio, dur, f0, fPico, fFim, tremHz, vol, filtro) {
+    const t = ctx.currentTime + inicio;
+    const env = envelope(t, 0.18, vol, dur * 0.4, dur);
+    const trem = ctx.createGain(); trem.gain.value = 0.6;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = tremHz;
+    const lg = ctx.createGain(); lg.gain.value = 0.4; lfo.connect(lg).connect(trem.gain);
+    const voz = ctx.createOscillator(); voz.type = "sawtooth";
+    voz.frequency.setValueAtTime(f0, t);
+    voz.frequency.exponentialRampToValueAtTime(fPico, t + dur * 0.2);
+    voz.frequency.exponentialRampToValueAtTime(fFim, t + dur);
+    const vg = ctx.createGain(); vg.gain.value = 0.5;
+    const sopro = ctx.createBufferSource(); sopro.buffer = ruidoBuf(dur);
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(fPico * 3, t); bp.frequency.exponentialRampToValueAtTime(fFim * 3, t + dur);
+    const sg = ctx.createGain(); sg.gain.value = 0.9;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = filtro;
+    voz.connect(vg).connect(trem); sopro.connect(bp).connect(sg).connect(trem);
+    trem.connect(distorcao(3.5)).connect(lp).connect(env).connect(ctx.destination);
+    [voz, sopro, lfo].forEach(n => { n.start(t); n.stop(t + dur + 0.05); });
+  }
+  function baforada(inicio, dur) {
+    const t = ctx.currentTime + inicio;
+    const s = ctx.createBufferSource(); s.buffer = ruidoBuf(dur);
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.8;
+    bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(2500, t + dur * 0.4);
+    bp.frequency.exponentialRampToValueAtTime(600, t + dur);
+    const g = envelope(t, 0.1, 0.5, dur * 0.3, dur);
+    s.connect(bp).connect(g).connect(ctx.destination);
+    s.start(t); s.stop(t + dur + 0.05);
+  }
+  function rugido() {
+    if (!somLigado) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      grito(0, 1.0, 260, 520, 180, 34, 0.35, 3000); baforada(0.85, 0.9);
+    } catch (e) {}
+  }
+  // Sons gravados (ElevenLabs), com o som sintetizado como reserva se o arquivo falhar
+  const ARQUIVOS = { debug: "sons/debug.mp3", kernel: "sons/kernel.mp3" };
+  const audios = {};
+  Object.entries(ARQUIVOS).forEach(([k, src]) => { try { audios[k] = new Audio(src); audios[k].preload = "auto"; } catch (e) {} });
+  function tocarArquivo(nome, reserva) {
+    if (!somLigado) return;
+    const a = audios[nome];
+    if (!a) { reserva(); return; }
+    try {
+      a.currentTime = 0; a.volume = 0.12;  // volume bem baixo: só uma animadinha
+      const p = a.play();
+      if (p && p.catch) p.catch(() => reserva());
+    } catch (e) { reserva(); }
+  }
+
+  const som = {
+    // Sons dos mascotes, ao escolher o nível
+    bit:      () => { nota(880, 0, 0.09, "square", 0.08); nota(660, 0.12, 0.09, "square", 0.08); nota(1175, 0.24, 0.12, "square", 0.08); },
+    debug:    () => tocarArquivo("debug", patinho),
+    kernel:   () => tocarArquivo("kernel", rugido),
+    atualidades: () => { nota(1319, 0, 0.12, "sine", 0.12); nota(1760, 0.1, 0.35, "sine", 0.1); },
+    comecar:  () => [523, 659, 784].forEach((f, i) => nota(f, i * 0.09, 0.18, "triangle")),
+    acerto:   () => { nota(784, 0, 0.12, "triangle"); nota(1175, 0.1, 0.3, "triangle"); },
+    marco:    () => [523, 659, 784, 1047].forEach((f, i) => nota(f, i * 0.08, 0.25, "triangle")),
+    erro:     () => { nota(220, 0, 0.25, "sawtooth", 0.12, 160); nota(150, 0.22, 0.45, "sawtooth", 0.12, 90); },
+    tique:    () => nota(1200, 0, 0.05, "square", 0.06),
+    tempo:    () => nota(140, 0, 0.7, "square", 0.12, 100),
+    ajuda:    () => nota(400, 0, 0.25, "sine", 0.15, 1200),
+    clique:   () => nota(660, 0, 0.06, "triangle", 0.08),
+    parar:    () => { nota(988, 0, 0.08, "square", 0.08); nota(1319, 0.08, 0.3, "square", 0.08); },
+    vitoria:  () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.12, i === 6 ? 0.7 : 0.2, "triangle", 0.16))
+  };
+  const atualizarBotaoSom = () => { $("btnSom").textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado"; };
+  $("btnSom").addEventListener("click", () => {
+    somLigado = !somLigado;
+    try { localStorage.setItem("qsd-som", somLigado ? "on" : "off"); } catch (e) {}
+    atualizarBotaoSom();
+    som.clique();
+  });
+  atualizarBotaoSom();
+
+  const TEMPO = 30;         // segundos por pergunta, quando o cronômetro está ligado
+  let timer = null;
+  const pararRelogio = () => { clearInterval(timer); timer = null; };
+
+  const fmt = n => n.toLocaleString("pt-BR");
+  const embaralhar = lista => {
+    const a = [...lista];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+
+  // Converte o formato compacto do banco em objetos
+  const BANCO = window.BANCO.perguntas.map(([id, tema, dif, texto, opcoes, certa, explicacao]) =>
+    ({ id, tema, dif, texto, opcoes, certa, explicacao, grupo: id.startsWith("ATU-") ? "atualidade" : "fundamentos" }));
+
+  // Perguntas que um nível sorteia: do grupo dele e da faixa de dificuldade dele
+  const doNivel = n => BANCO.filter(p => p.grupo === (n.grupo || "fundamentos") && p.dif >= n.faixa[0] && p.dif <= n.faixa[1]);
+
+  let partida = null;
+
+  // Mostra o mascote: imagem própria, se houver, ou o emoji
+  function mascote(n, tamanho) {
+    if (n.imagem) {
+      const img = document.createElement("img");
+      img.src = n.imagem; img.alt = n.mascote; img.width = tamanho; img.height = tamanho;
+      img.style.verticalAlign = "middle";
+      return img;
+    }
+    const s = document.createElement("span"); s.textContent = n.emoji; return s;
+  }
+
+  function mostrar(tela) {
+    ["telaInicio", "telaJogo", "telaFinal"].forEach(t => $(t).style.display = t === tela ? "block" : "none");
+    window.scrollTo(0, 0);
+  }
+
+  // ===== Tela 1: níveis =====
+  function desenharNiveis() {
+    pararRelogio();
+    const box = $("niveis");
+    box.innerHTML = "";
+    Object.entries(window.BANCO.niveis).forEach(([chave, n]) => {
+      const qtd = doNivel(n).length;
+      const pronto = n.disponivel && qtd >= POR_PARTIDA;
+      const b = document.createElement("button");
+      b.className = "nivel";
+      b.disabled = !pronto;
+      b.innerHTML = `<div class="emoji"></div><div class="nome"></div><div class="mascote"></div><div class="selo"></div>`;
+      b.querySelector(".emoji").appendChild(mascote(n, 120));
+      b.querySelector(".nome").textContent = n.nome;
+      b.querySelector(".mascote").textContent = "com " + n.mascote;
+      b.querySelector(".selo").textContent = !pronto ? "Em construção"
+        : n.grupo === "atualidade" ? `Atualizado em ${window.BANCO.atualidadesAtualizadas || "?"}` : `${qtd} perguntas no banco`;
+      if (n.grupo === "atualidade") b.querySelector(".mascote").textContent = "Atualidades de programação e IA · Curiosidades em breve";
+      b.addEventListener("click", () => comecar(chave));
+      box.appendChild(b);
+    });
+    $("subtitulo").textContent = "Quanto você sabe do vocabulário dev?";
+    mostrar("telaInicio");
+  }
+
+  // ===== Começar partida: sorteio =====
+  function comecar(chaveNivel) {
+    const nivel = window.BANCO.niveis[chaveNivel];
+    const daFaixa = doNivel(nivel);
+    // Ordena por dificuldade (com sorteio dentro de cada uma), para a partida ficar mais difícil aos poucos
+    const sorteadas = embaralhar(daFaixa).slice(0, POR_PARTIDA).sort((a, b) => a.dif - b.dif);
+    const reservas = embaralhar(daFaixa.filter(p => !sorteadas.includes(p)));
+    partida = {
+      chaveNivel, nivel, perguntas: sorteadas, reservas,
+      indice: 0, degrau: 0, ajudas: { pular: true, eliminar: true, dica: true },
+      respondidas: [], erro: null, motivo: "",
+      cronometro: $("usarCronometro").checked
+    };
+    (som[nivel.som] || som.comecar)();
+    $("subtitulo").textContent = `Nível ${nivel.nome} · com ${nivel.mascote} `;
+    $("subtitulo").appendChild(mascote(nivel, 22));
+    mostrarPergunta();
+    mostrar("telaJogo");
+  }
+
+  // ===== Tela 2: pergunta =====
+  function mostrarPergunta() {
+    const p = partida.perguntas[partida.indice];
+    // Embaralha a posição das opções, guardando onde ficou a certa
+    const ordem = embaralhar([0, 1, 2, 3]);
+    partida.atual = { p, ordem, certaNaTela: ordem.indexOf(p.certa) };
+
+    $("contador").textContent = `Pergunta ${partida.indice + 1} de ${partida.perguntas.length} · vale ${fmt(ESCADA[partida.indice])} pontos`;
+    $("tema").textContent = p.tema;
+    $("textoPergunta").textContent = p.texto;
+
+    const box = $("opcoes");
+    box.innerHTML = "";
+    ordem.forEach((orig, pos) => {
+      const b = document.createElement("button");
+      b.className = "opcao";
+      b.innerHTML = `<span class="letra"></span><span></span>`;
+      b.children[0].textContent = LETRAS[pos];
+      b.children[1].textContent = p.opcoes[orig];
+      b.addEventListener("click", () => responder(pos));
+      box.appendChild(b);
+    });
+
+    $("ajPular").disabled = !partida.ajudas.pular || partida.reservas.length === 0;
+    $("ajEliminar").disabled = !partida.ajudas.eliminar;
+    $("ajDica").disabled = !partida.ajudas.dica;
+    $("btnParar").disabled = false;
+    $("ajudas").style.display = "flex";
+    $("balao").style.display = "none";
+    $("feedback").style.display = "none";
+    $("btnSeguir").style.display = "none";
+    desenharEscada();
+    iniciarRelogio();
+  }
+
+  function iniciarRelogio() {
+    pararRelogio();
+    const r = $("relogio");
+    r.style.display = partida.cronometro ? "inline-block" : "none";
+    if (!partida.cronometro) return;
+    let resta = TEMPO;
+    const mostrarTempo = () => { r.textContent = resta; r.classList.toggle("alerta", resta <= 5); };
+    mostrarTempo();
+    timer = setInterval(() => {
+      resta--;
+      mostrarTempo();
+      if (resta > 0 && resta <= 5) som.tique();
+      if (resta <= 0) { pararRelogio(); som.tempo(); responder(-1); }   // tempo esgotado conta como erro
+    }, 1000);
+  }
+
+  function desenharEscada() {
+    const lista = $("escada");
+    lista.innerHTML = "";
+    ESCADA.forEach((valor, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span></span><span></span>`;
+      li.children[0].textContent = i + 1;
+      li.children[1].textContent = fmt(valor);
+      if (i < partida.degrau) li.className = "feito";
+      if (i === partida.indice && !partida.erro) li.className = "atual";
+      lista.appendChild(li);
+    });
+  }
+
+  function travarOpcoes() {
+    document.querySelectorAll(".opcao").forEach(b => b.disabled = true);
+    $("ajudas").style.display = "none";
+  }
+
+  function responder(pos) {
+    pararRelogio();
+    const { p, certaNaTela } = partida.atual;
+    const botoes = document.querySelectorAll(".opcao");
+    travarOpcoes();
+    botoes[certaNaTela].classList.add("correta");
+    const fb = $("feedback");
+    fb.style.display = "block";
+
+    if (pos === certaNaTela) {
+      partida.respondidas.push({ p, acertou: true });
+      partida.degrau = partida.indice + 1;
+      if (partida.degrau === ESCADA.length) som.vitoria();
+      else if (partida.degrau === 5 || partida.degrau === 10) som.marco();
+      else som.acerto();
+      desenharEscada();
+      fb.className = "feedback ok";
+      const fim = partida.indice === partida.perguntas.length - 1;
+      fb.innerHTML = `<b>✔ Acertou!</b> Você está com <b></b> pontos.`;
+      fb.querySelectorAll("b")[1].textContent = fmt(ESCADA[partida.indice]);
+      seguir(fim ? "Ver meu resultado 🏆" : "Próxima pergunta ▶", () => {
+        if (fim) { partida.motivo = "Você respondeu todas as perguntas!"; finalizar(); }
+        else { som.clique(); partida.indice++; mostrarPergunta(); }
+      });
+    } else {
+      if (pos >= 0) { botoes[pos].classList.add("errada"); som.erro(); }
+      partida.respondidas.push({ p, acertou: false });
+      partida.erro = p;
+      fb.className = "feedback erro";
+      fb.innerHTML = `<b></b> A resposta certa é <b></b>.<p style="margin:8px 0 0"></p>`;
+      fb.querySelectorAll("b")[0].textContent = pos < 0 ? "⏱ O tempo acabou!" : "✘ Não foi dessa vez!";
+      fb.querySelectorAll("b")[1].textContent = `${LETRAS[certaNaTela]}) ${p.opcoes[p.certa]}`;
+      fb.querySelector("p").textContent = "💡 " + p.explicacao;
+      desenharEscada();
+      seguir("Ver meu resultado", () => { partida.motivo = pos < 0 ? "O tempo acabou." : "A partida terminou num erro."; finalizar(); });
+    }
+  }
+
+  function seguir(texto, acao) {
+    const b = $("btnSeguir");
+    b.textContent = texto;
+    b.style.display = "inline-block";
+    b.onclick = acao;
+  }
+
+  // ===== Ajudas =====
+  $("ajPular").addEventListener("click", () => {
+    if (!partida.ajudas.pular || partida.reservas.length === 0) return;
+    partida.ajudas.pular = false;
+    som.ajuda();
+    partida.perguntas[partida.indice] = partida.reservas.shift();
+    mostrarPergunta();
+  });
+
+  $("ajEliminar").addEventListener("click", () => {
+    if (!partida.ajudas.eliminar) return;
+    partida.ajudas.eliminar = false;
+    som.ajuda();
+    const botoes = [...document.querySelectorAll(".opcao")];
+    const erradas = botoes.map((_, i) => i).filter(i => i !== partida.atual.certaNaTela);
+    embaralhar(erradas).slice(0, 2).forEach(i => { botoes[i].classList.add("eliminada"); botoes[i].disabled = true; });
+    $("ajEliminar").disabled = true;
+  });
+
+  $("ajDica").addEventListener("click", () => {
+    if (!partida.ajudas.dica) return;
+    partida.ajudas.dica = false;
+    som.ajuda();
+    const botoes = [...document.querySelectorAll(".opcao")];
+    const visiveisErradas = botoes.map((b, i) => i)
+      .filter(i => i !== partida.atual.certaNaTela && !botoes[i].classList.contains("eliminada"));
+    const descartar = visiveisErradas[Math.floor(Math.random() * visiveisErradas.length)];
+    const balao = $("balao");
+    balao.style.display = "block";
+    balao.textContent = ` ${partida.nivel.mascote} diz: essa é de ${partida.atual.p.tema}. ` +
+      (descartar !== undefined ? `Eu tenho certeza de que NÃO é a letra ${LETRAS[descartar]}.` : "Confie em você!");
+    balao.prepend(mascote(partida.nivel, 28));
+    $("ajDica").disabled = true;
+  });
+
+  $("btnParar").addEventListener("click", () => {
+    pararRelogio();
+    travarOpcoes();
+    som.parar();
+    partida.motivo = "Você parou e levou os pontos.";
+    finalizar();
+  });
+
+  // ===== Tela 3: resultado e diagnóstico =====
+  function finalizar() {
+    // Parou ou acertou tudo: leva os pontos do último degrau. Errou: leva metade.
+    const ultimo = partida.degrau > 0 ? ESCADA[partida.degrau - 1] : 0;
+    const pontos = partida.erro ? Math.floor(ultimo / 2) : ultimo;
+
+    $("motivoFinal").textContent = partida.motivo;
+    $("pontosFinal").textContent = fmt(pontos) + " pontos dev";
+    $("frasePontos").textContent = `Você acertou ${partida.degrau} de ${partida.perguntas.length} perguntas` +
+      (partida.erro ? " e ficou com metade dos pontos do último degrau." : ".");
+
+    // Acertos por tema
+    const porTema = {};
+    partida.respondidas.forEach(({ p, acertou }) => {
+      porTema[p.tema] = porTema[p.tema] || { certo: 0, total: 0 };
+      porTema[p.tema].total++;
+      if (acertou) porTema[p.tema].certo++;
+    });
+    const box = $("temas");
+    box.innerHTML = "";
+    const linhas = Object.entries(porTema).sort((a, b) => b[1].certo / b[1].total - a[1].certo / a[1].total);
+    if (linhas.length === 0) box.innerHTML = `<p class="dica">Você parou antes de responder. Jogue de novo para ver seu diagnóstico!</p>`;
+    linhas.forEach(([tema, v]) => {
+      const d = document.createElement("div");
+      d.className = "tema-linha";
+      d.innerHTML = `<b></b><div class="barra"><span></span></div><span></span>`;
+      d.children[0].textContent = tema;
+      d.querySelector(".barra span").style.width = (100 * v.certo / v.total) + "%";
+      d.children[2].textContent = `${v.certo}/${v.total}`;
+      box.appendChild(d);
+    });
+
+    const est = $("paraEstudar");
+    est.innerHTML = "";
+    if (partida.erro) {
+      const d = document.createElement("div");
+      d.className = "estudar";
+      d.innerHTML = `<b>Para estudar:</b> <span></span><p style="margin:6px 0 0"></p>`;
+      d.querySelector("span").textContent = `${partida.erro.tema}: ${partida.erro.texto}`;
+      d.querySelector("p").textContent = partida.erro.explicacao;
+      est.appendChild(d);
+    }
+    mostrar("telaFinal");
+  }
+
+  $("btnDeNovo").addEventListener("click", () => comecar(partida.chaveNivel));
+  $("btnTrocarNivel").addEventListener("click", desenharNiveis);
+
+  // ===== App instalável (PWA) =====
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  let pedidoInstalar = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    pedidoInstalar = e;
+    $("btnInstalar").style.display = "inline-block";
+  });
+  $("btnInstalar").addEventListener("click", async () => {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    try { await pedidoInstalar.userChoice; } catch (e) {}
+    pedidoInstalar = null;
+    $("btnInstalar").style.display = "none";
+  });
+  window.addEventListener("appinstalled", () => { $("btnInstalar").style.display = "none"; });
+
+  desenharNiveis();
+}
+</script>
+</body>
+</html>
