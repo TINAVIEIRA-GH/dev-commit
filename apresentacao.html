@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Commit · Apresentação do projeto</title>
+<link rel="icon" type="image/png" href="icones/favicon-32.png">
+<style>
+  :root { --azul: #2b3a8c; --tinta: #1d2340; --suave: #5b6285; --fundo: #f3f5fb; --verde: #1e7a48; --verde-claro: #e6f7ee; --amarelo: #fff1cc; --marrom: #7a4f00; --lilas: #e4e8f7; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--tinta); font-family: "Segoe UI", Arial, sans-serif; }
+  .slide { display: none; min-height: 100vh; padding: 6vh 7vw 12vh; flex-direction: column; justify-content: center; }
+  .slide.ativo { display: flex; animation: entra .35s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .rotulo { font-size: clamp(13px, 1.4vw, 17px); letter-spacing: .18em; text-transform: uppercase; color: var(--azul); font-weight: 800; margin-bottom: 14px; }
+  h1 { font-size: clamp(40px, 6.5vw, 88px); margin: 0; line-height: 1.02; letter-spacing: -.02em; }
+  h2 { font-size: clamp(30px, 4.2vw, 58px); margin: 0 0 26px; line-height: 1.08; letter-spacing: -.01em; }
+  p, li { font-size: clamp(18px, 2vw, 26px); line-height: 1.45; }
+  .sub { color: var(--suave); font-size: clamp(20px, 2.3vw, 30px); margin-top: 18px; max-width: 900px; }
+  .capa { background: linear-gradient(135deg, #2b3a8c, #4a3aa8); color: #fff; }
+  .capa .rotulo, .capa .sub { color: #dfe3ff; }
+  .capa .mascotes { display: flex; gap: 2vw; margin-top: 5vh; flex-wrap: wrap; }
+  .capa .mascotes img { width: clamp(90px, 11vw, 160px); height: auto; filter: drop-shadow(0 10px 24px rgba(0,0,0,.35)); }
+  .frase { background: #fff; border-left: 10px solid var(--azul); border-radius: 16px; padding: 26px 32px; font-size: clamp(22px, 2.7vw, 36px); font-weight: 700; line-height: 1.3; box-shadow: 0 4px 18px rgba(30,40,90,.08); max-width: 1100px; }
+  .grade { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .cartao { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 4px 18px rgba(30,40,90,.08); }
+  .cartao img { width: 110px; height: 110px; object-fit: contain; display: block; margin: 0 auto 8px; }
+  .cartao .nome { font-size: clamp(20px, 2vw, 26px); font-weight: 800; text-align: center; }
+  .cartao .selo { display: block; width: fit-content; margin: 10px auto 0; font-size: 15px; padding: 5px 12px; border-radius: 99px; background: var(--verde-claro); color: var(--verde); font-weight: 700; }
+  .cartao p { font-size: clamp(15px, 1.4vw, 18px); color: var(--suave); text-align: center; margin: 10px 0 0; }
+  .lista { list-style: none; padding: 0; margin: 0; max-width: 1150px; }
+  .lista li { background: #fff; border-radius: 14px; padding: 16px 22px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(30,40,90,.06); }
+  .lista b { color: var(--azul); }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .caixa { border-radius: 18px; padding: 24px 28px; }
+  .caixa h3 { margin: 0 0 12px; font-size: clamp(20px, 2vw, 28px); }
+  .caixa ul { margin: 0; padding-left: 22px; }
+  .caixa li { font-size: clamp(16px, 1.6vw, 21px); margin-bottom: 6px; }
+  .agora { background: var(--verde-claro); }
+  .depois { background: var(--amarelo); color: var(--marrom); }
+  .escada { display: flex; align-items: flex-end; gap: 6px; height: 22vh; margin: 6px 0 20px; }
+  .escada div { flex: 1; background: var(--lilas); border-radius: 6px 6px 0 0; }
+  .escada div:last-child { background: var(--azul); }
+  .linha { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .etapa { background: #fff; border: 3px solid var(--azul); border-radius: 14px; padding: 16px 22px; font-weight: 700; font-size: clamp(16px, 1.7vw, 22px); }
+  .etapa.fim { background: var(--azul); color: #fff; }
+  .seta { font-size: 34px; color: var(--azul); font-weight: 800; }
+  table { border-collapse: separate; border-spacing: 0 10px; width: 100%; max-width: 1150px; }
+  th { text-align: left; color: var(--suave); font-size: clamp(14px, 1.3vw, 17px); padding: 0 18px; }
+  td { background: #fff; padding: 16px 18px; font-size: clamp(16px, 1.6vw, 21px); }
+  td:first-child { border-radius: 12px 0 0 12px; font-weight: 700; color: var(--azul); }
+  td:last-child { border-radius: 0 12px 12px 0; }
+  .numero { font-size: clamp(48px, 6vw, 84px); font-weight: 800; color: var(--azul); line-height: 1; }
+  .botao { display: inline-block; margin-top: 30px; background: var(--azul); color: #fff; text-decoration: none; font-weight: 800; font-size: clamp(18px, 2vw, 26px); padding: 18px 32px; border-radius: 14px; }
+  .capa .botao { background: #fff; color: var(--azul); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(243,245,251,.92); backdrop-filter: blur(6px); }
+  nav button { font: inherit; font-size: 16px; font-weight: 700; border: none; border-radius: 10px; padding: 10px 18px; background: var(--azul); color: #fff; cursor: pointer; }
+  nav button:disabled { opacity: .35; cursor: default; }
+  .progresso { position: fixed; left: 0; top: 0; height: 6px; background: linear-gradient(90deg, #2b3a8c, #1e7a48); transition: width .3s; }
+  .contagem { font-weight: 700; color: var(--suave); }
+  @media (max-width: 760px) { .duas { grid-template-columns: 1fr; } .slide { padding-bottom: 16vh; } }
+  @media print { nav, .progresso { display: none; } .slide { display: flex !important; page-break-after: always; min-height: 100vh; } }
+</style>
+</head>
+<body>
+<div class="progresso" id="progresso"></div>
+
+<section class="slide capa">
+  <div class="rotulo">Projeto da formação Hangar Dev</div>
+  <h1>Dev Commit</h1>
+  <p class="sub">Um quiz no estilo show de prêmios que mostra como está o seu vocabulário no mundo dev.</p>
+  <div class="mascotes">
+    <img src="mascotes/bit.png" alt="Bit, o robozinho">
+    <img src="mascotes/debug.png" alt="Debug, o patinho">
+    <img src="mascotes/kernel.png" alt="Kernel, o dragão">
+    <img src="mascotes/mundo.png" alt="O planetinha do Mundo Dev">
+  </div>
+  <div><a class="botao" href="https://tinavieira-gh.github.io/dev-commit/">🎮 Jogar agora</a></div>
+</section>
+
+<section class="slide">
+  <div class="rotulo">O problema</div>
+  <h2>Quem está aprendendo ouve dezenas de termos novos</h2>
+  <p class="sub">API, deploy, commit, branch, pull request… e não sabe quais já domina e quais precisa estudar.</p>
+</section>
+
+<section class="slide">
+  <div class="rotulo">A tarefa principal</div>
+  <h2>Uma frase que guia todas as decisões</h2>
+  <div class="frase">A pessoa que está aprendendo programação entra pra responder perguntas do nível que escolheu e sai com um diagnóstico do seu vocabulário dev: o que já domina e o que vale estudar.</div>
+  <p class="sub">Essa frase está no PRD, o documento que a IA lê antes de qualquer tarefa.</p>
+</section>
+
+<section class="slide">
+  <div class="rotulo">Os níveis</div>
+  <h2>Três níveis, cada um com seu mascote</h2>
+  <div class="grade">
+    <div class="cartao"><img src="mascotes/bit.png" alt=""><div class="nome">Bit · Iniciante</div><span class="selo">dificuldade 1 a 2</span><p>O robozinho. O bit é a menor unidade de informação.</p></div>
+    <div class="cartao"><img src="mascotes/debug.png" alt=""><div class="nome">Debug · Intermediário</div><span class="selo">dificuldade 2 a 4</span><p>O patinho, da técnica rubber duck debugging.</p></div>
+    <div class="cartao"><img src="mascotes/kernel.png" alt=""><div class="nome">Kernel · Avançado</div><span class="selo">dificuldade 3 a 5</span><p>O dragão. O kernel é o núcleo do sistema operacional.</p></div>
+    <div class="cartao"><img src="mascotes/mundo.png" alt=""><div class="nome">Mundo Dev</div><span class="selo">categoria extra</span><p>O planetinha de óculos: Atualidades e Curiosidades.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="rotulo">Como se joga</div>
+  <h2>A escada de pontos dev</h2>
+  <div class="escada" aria-hidden="true">
+    <div style="height:7%"></div><div style="height:13%"></div><div style="height:19%"></div><div style="height:25%"></div><div style="height:31%"></div>
+    <div style="height:37%"></div><div style="height:43%"></div><div style="height:49%"></div><div style="height:55%"></div><div style="height:61%"></div>
+    <div style="height:67%"></div><div style="height:73%"></div><div style="height:80%"></div><div style="height:88%"></div><div style="height:100%"></div>
+  </div>
+  <ul class="lista">
+    <li><b>15 perguntas</b> por partida, de 1.000 a 1.000.000 de pontos dev. Cada acerto sobe um degrau.</li>
+    <li><b>Errou?</b> A partida acaba, aparece a explicação e você fica com metade do último degrau. <b>Parou?</b> Leva tudo.</li>
+    <li><b>Ajudas</b>, uma vez cada: pular, eliminar duas opções e dica do mascote.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="rotulo">O banco de perguntas</div>
+  <h2>Conteúdo revisado, num arquivo separado do código</h2>
+  <div class="grade">
+    <div class="cartao"><div class="numero">135</div><p>perguntas nos 3 níveis (45 por nível), cada uma com tema, dificuldade e explicação</p></div>
+    <div class="cartao"><div class="numero">26</div><p>perguntas de Atualidades, com data do fato e fonte</p></div>
+    <div class="cartao"><div class="numero">15</div><p>Curiosidades da história da tecnologia, como a mariposa do primeiro bug</p></div>
+  </div>
+  <p class="sub">As opções são sempre embaralhadas, e o jogo prioriza perguntas que o jogador ainda não viu.</p>
+</section>
+
+<section class="slide">
+  <div class="rotulo">Escopo</div>
+  <h2>O que entrou e o que ficou pra depois</h2>
+  <div class="duas">
+    <div class="caixa agora"><h3>✅ Entrou agora</h3><ul>
+      <li>3 níveis + Mundo Dev</li><li>Escada de pontos e ajudas</li><li>Explicação a cada erro</li><li>Diagnóstico final por tema</li>
+      <li>Cronômetro opcional de 30 s</li><li>Modo honesto ligado por padrão</li><li>Instalável no celular</li><li>Publicado no GitHub Pages</li></ul></div>
+    <div class="caixa depois"><h3>⏳ Fica pra depois</h3><ul>
+      <li>Login, contas e ranking online</li><li>Parte paga e versão para escolas</li><li>App de celular nas lojas</li>
+      <li>Formulário de perguntas dentro do jogo</li><li>Competição entre jogadores</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="rotulo">Mapa de dados</div>
+  <h2>Nenhum dado pessoal é guardado</h2>
+  <table>
+    <tr><th>Dado</th><th>Quem cria</th><th>Quem vê</th><th>Quem edita</th></tr>
+    <tr><td>Banco de perguntas</td><td>Tina e colaboradores</td><td>Qualquer jogador</td><td>Só Tina aprova</td></tr>
+    <tr><td>Partida em andamento</td><td>O jogo</td><td>Só o jogador</td><td>Ninguém</td></tr>
+    <tr><td>Perguntas já vistas</td><td>O jogo, no navegador</td><td>Só o jogador</td><td>Ninguém</td></tr>
+  </table>
+  <p class="sub">Sem servidor, sem nome, sem e-mail. O contador de visitas não usa cookies.</p>
+</section>
+
+<section class="slide">
+  <div class="rotulo">Como foi construído</div>
+  <h2>Do pedido ao jogo publicado</h2>
+  <div class="linha">
+    <div class="etapa">PRD com /criar-prd</div><span class="seta">›</span>
+    <div class="etapa">AGENTS.md com as regras pra IA</div><span class="seta">›</span>
+    <div class="etapa">Protótipo em HTML</div><span class="seta">›</span>
+    <div class="etapa">23 commits no GitHub</div><span class="seta">›</span>
+    <div class="etapa fim">GitHub Pages</div>
+  </div>
+  <p class="sub">Decidir antes de construir: cada etapa do plano foi testada no navegador antes da próxima.</p>
+</section>
+
+<section class="slide">
+  <div class="rotulo">Código aberto</div>
+  <h2>Licenças e colaboração</h2>
+  <ul class="lista">
+    <li><b>Código:</b> AGPL-3.0. Pode usar, estudar e modificar, abrindo o código da sua versão.</li>
+    <li><b>Perguntas:</b> CC BY-NC-SA 4.0. Com crédito, sem uso comercial.</li>
+    <li><b>Nome, logo e mascotes:</b> todos os direitos reservados.</li>
+    <li><b>Quer sugerir uma pergunta?</b> Abra uma issue ou um pull request seguindo o CONTRIBUTING.md.</li>
+  </ul>
+</section>
+
+<section class="slide capa">
+  <div class="rotulo">Dev Commit</div>
+  <h1>Bora testar seu vocabulário dev?</h1>
+  <p class="sub">tinavieira-gh.github.io/dev-commit</p>
+  <div><a class="botao" href="https://tinavieira-gh.github.io/dev-commit/">🎮 Jogar agora</a></div>
+</section>
+
+<nav>
+  <button id="voltar" aria-label="Slide anterior">‹ Voltar</button>
+  <span class="contagem" id="contagem"></span>
+  <button id="avancar" aria-label="Próximo slide">Avançar ›</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let atual = Math.min(Math.max(parseInt(location.hash.slice(1), 10) - 1 || 0, 0), slides.length - 1);
+  function mostrar(i) {
+    atual = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, n) => s.classList.toggle('ativo', n === atual));
+    document.getElementById('contagem').textContent = (atual + 1) + ' / ' + slides.length;
+    document.getElementById('voltar').disabled = atual === 0;
+    document.getElementById('avancar').disabled = atual === slides.length - 1;
+    document.getElementById('progresso').style.width = ((atual + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (atual + 1));
+  }
+  document.getElementById('voltar').onclick = () => mostrar(atual - 1);
+  document.getElementById('avancar').onclick = () => mostrar(atual + 1);
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); mostrar(atual + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); mostrar(atual - 1); }
+  });
+  let toqueX = null;
+  document.addEventListener('touchstart', e => { toqueX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (toqueX === null) return;
+    const dx = e.changedTouches[0].clientX - toqueX;
+    if (Math.abs(dx) > 50) mostrar(atual + (dx < 0 ? 1 : -1));
+    toqueX = null;
+  });
+  mostrar(atual);
+</script>
+</body>
+</html>
