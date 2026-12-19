@@ -2,6 +2,8 @@
 
 **🎮 Jogue agora:** https://tinavieira-gh.github.io/dev-commit/
 
+**📊 Apresentação do projeto:** https://tinavieira-gh.github.io/dev-commit/apresentacao.html
+
 Um quiz no estilo show de prêmios que mostra como está o seu vocabulário no mundo dev, em três níveis: iniciante, intermediário e avançado.
 
 Projeto criado na formação **Hangar Dev**.
